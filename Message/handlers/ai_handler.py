@@ -125,6 +125,8 @@ class AIReplyHandler(BaseHandler):
                 return False
             result = await asyncio.to_thread(sender.send_text, shop_id, user_id, from_uid, reply)
             if isinstance(result, dict) and result.get("success"):
+                from service.chat_history import archive_context
+                await asyncio.to_thread(archive_context, context, "out", content=reply, source="sent")
                 return True
             return False
 

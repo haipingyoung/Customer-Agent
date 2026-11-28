@@ -35,6 +35,7 @@ class MainWindow(FluentWindow):
         self.logger.info(f"  基础属性初始化: {time.perf_counter()-t:.2f}s")
 
         # 延迟加载的视图
+        self.chat_history_view = None
         self.knowledge_view = None
         self.monitor_view = None
         self.keyword_manager_view = None
@@ -70,6 +71,7 @@ class MainWindow(FluentWindow):
         from ui.setting_ui import SettingUI
         self.logger.info(f"  import SettingUI: {time.perf_counter()-t:.2f}s")
         t = time.perf_counter()
+        from ui.chat_history_ui import ChatHistoryUI
         from ui.Knowledge_ui import KnowledgeUI
         self.logger.info(f"  import KnowledgeUI: {time.perf_counter()-t:.2f}s")
         t = time.perf_counter()
@@ -85,6 +87,7 @@ class MainWindow(FluentWindow):
         self.log_view = LogUI(self)
         self.logger.info(f"  LogUI: {time.perf_counter()-t:.2f}s")
         t = time.perf_counter()
+        self.chat_history_view = ChatHistoryUI(self)
         self.knowledge_view = KnowledgeUI(self)
         self.logger.info(f"  KnowledgeUI: {time.perf_counter()-t:.2f}s")
         t = time.perf_counter()
@@ -100,6 +103,7 @@ class MainWindow(FluentWindow):
         self.navigationInterface.setExpandWidth(200)
         self.navigationInterface.setMinimumWidth(200)
         self.addSubInterface(self.monitor_view, FIF.CHAT, '自动回复')
+        self.addSubInterface(self.chat_history_view, FIF.HISTORY, '聊天记录')
         self.addSubInterface(self.keyword_manager_view, FIF.EDIT, '关键词管理')
         self.addSubInterface(self.user_manager_view, FIF.PEOPLE, '账号管理')
         self.addSubInterface(self.knowledge_view, FIF.DOCUMENT, '知识库')

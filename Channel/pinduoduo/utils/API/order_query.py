@@ -154,8 +154,10 @@ class OrderQuery(BaseRequest):
             )
             return {"success": False, "error_msg": error_msg, "orders": [], "total": 0}
 
-        result_data = result.get("result") or {}
-        raw_items = result_data.get("orders") or []
+        result_data = result.get("result")
+        if not isinstance(result_data, dict) or not isinstance(result_data.get("orders"), list):
+            return {"success": False, "error_msg": "订单接口返回数据不完整", "orders": [], "total": 0}
+        raw_items = result_data["orders"]
 
         orders = []
         for item in raw_items:

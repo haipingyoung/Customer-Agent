@@ -21,6 +21,12 @@ class PddOrderQueryTests(unittest.TestCase):
         with mock.patch.object(oq, "post", return_value=response):
             return oq.get_buyer_orders_by_uid("buyer-1")
 
+    def test_missing_order_data_is_failure_not_empty_result(self):
+        oq = OrderQuery(shop_id="shop-1", user_id="user-1")
+        with mock.patch.object(oq, "post", return_value={"success": True}):
+            result = oq.get_buyer_orders_by_uid("buyer-1")
+        self.assertFalse(result["success"])
+
     def test_refunded_order_is_marked_not_shippable(self):
         result = self._query({
             "orderSn": "260811-1",

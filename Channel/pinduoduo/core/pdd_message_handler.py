@@ -116,6 +116,15 @@ class MessageHandlerMixin:
         sub_type = getattr(pdd_message, "pdd_sub_type", None)
         template = getattr(pdd_message, "template_name", None)
 
+        # 保存可识别的客户及客服消息，与 AI 上下文生命周期分离。
+        if origin in {"customer", "merchant"} and context.type in {
+            ContextType.TEXT, ContextType.IMAGE, ContextType.VIDEO, ContextType.EMOTION,
+            ContextType.GOODS_CARD, ContextType.GOODS_INQUIRY, ContextType.GOODS_SPEC,
+            ContextType.ORDER_INFO, ContextType.MALL_CS,
+        }:
+            from service.chat_history import archive_context
+            await asyncio.to_thread(archive_context, context, "in" if origin == "customer" else "out")
+
         # 铁律：未识别的组合降级为 CONTEXT_ONLY 的同时必须告警。
         # 只降级不告警，等于让动作表的缺项悄悄消失，后续无从补表。
         if raw_action is Action.UNKNOWN:

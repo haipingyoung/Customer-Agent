@@ -838,6 +838,15 @@ class LifecycleMixin:
                         continue
                     if dedupe_key:
                         seen_msg.add(dedupe_key)
+                    if not is_self_sent(shop_id, conv, text):
+                        from bridge.context import Context, ContextType
+                        from service.chat_history import archive_context
+                        merchant_context = Context.create_douyin_context(
+                            content=text, msg_id=str(m.get("msg_id") or ""),
+                            from_uid=conv, timestamp=str(ts), user_msg_type=ContextType.MALL_CS,
+                            shop_id=str(shop_id), user_id=str(user_id), username=str(username),
+                        )
+                        await asyncio.to_thread(archive_context, merchant_context, "out")
                     self._mark_handoff_by_merchant({
                         "conv_id": conv,
                         "text": text,

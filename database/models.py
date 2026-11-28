@@ -8,6 +8,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Integer,
+    Index,
     String,
     Text,
     UniqueConstraint,
@@ -140,3 +141,26 @@ class HandoffMarker(Base):
 
     def __repr__(self):
         return f"<HandoffMarker(session_key='{self.session_key}', expiry={self.expiry})>"
+
+
+class ChatRecord(Base):
+    """可独立于 AI 上下文压缩长期保留的聊天记录。"""
+    __tablename__ = "chat_records"
+    __table_args__ = (
+        UniqueConstraint("channel", "shop_id", "account_id", "message_id", name="uix_chat_platform_message"),
+        Index("ix_chat_conversation_time", "channel", "shop_id", "account_id", "customer_id", "timestamp", "id"),
+    )
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    channel = Column(String(50), nullable=False, index=True)
+    shop_id = Column(String(100), nullable=False, index=True)
+    shop_name = Column(String(100), nullable=False, default="")
+    account_id = Column(String(100), nullable=False)
+    customer_id = Column(String(255), nullable=False)
+    customer_name = Column(String(255), nullable=False, default="")
+    direction = Column(String(16), nullable=False)
+    message_type = Column(String(32), nullable=False)
+    content = Column(Text, nullable=False, default="")
+    message_id = Column(String(255), nullable=True)
+    timestamp = Column(DateTime, nullable=False, index=True)
+    source = Column(String(16), nullable=False, default="platform")

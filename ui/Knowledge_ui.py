@@ -354,8 +354,9 @@ class KnowledgeUI(QWidget):
             self.shop_combo.setItemData(0, None)
             return
 
+        from service.chat_history import shop_label
         for i, shop in enumerate(shops):
-            self.shop_combo.addItem(shop.shop_name)
+            self.shop_combo.addItem(shop_label(shop.channel.channel_name, shop.shop_name, shop.shop_id))
             self.shop_combo.setItemData(i, shop.id)
             self._shop_cache[shop.id] = shop.shop_name
 

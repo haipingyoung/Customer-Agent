@@ -7,7 +7,7 @@
 from typing import List, Optional, Dict, Any
 from datetime import datetime
 from sqlalchemy import select, update, case, func, and_, or_
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 import jieba
 from utils.logger_loguru import get_logger
 from database.models import Base, Channel, ProductKnowledge, CustomerServiceKnowledge, Shop
@@ -575,5 +575,5 @@ class KnowledgeService:
     def get_all_shops(self) -> List[Shop]:
         """获取所有店铺列表（用于UI选择器）"""
         with self.get_session() as session:
-            stmt = select(Shop).order_by(Shop.shop_name.asc())
+            stmt = select(Shop).options(joinedload(Shop.channel)).order_by(Shop.shop_name.asc())
             return list(session.scalars(stmt))

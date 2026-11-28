@@ -181,6 +181,9 @@ class MessageHandlerMixin:
             if not context:
                 return
 
+            if self._should_queue_message(context) or context.type == ContextType.MALL_CS:
+                from service.chat_history import archive_context
+                await asyncio.to_thread(archive_context, context, "out" if context.type == ContextType.MALL_CS else "in")
             if self._should_process_immediately(context):
                 await self._handle_immediate_message(context, shop_id, user_id)
             elif self._should_queue_message(context):
@@ -241,6 +244,9 @@ class MessageHandlerMixin:
             self.logger.debug(
                 f"飞鸽桥消息 -> context: session={session}, content={content!r}"
             )
+            if self._should_queue_message(context) or context.type == ContextType.MALL_CS:
+                from service.chat_history import archive_context
+                await asyncio.to_thread(archive_context, context, "out" if context.type == ContextType.MALL_CS else "in")
             if self._should_process_immediately(context):
                 await self._handle_immediate_message(context, shop_id, user_id)
             elif self._should_queue_message(context):
@@ -333,6 +339,9 @@ class MessageHandlerMixin:
             self.logger.debug(
                 f"pigeon 消息 -> context: conv={conv_id}, content={content!r}"
             )
+            if self._should_queue_message(context) or context.type == ContextType.MALL_CS:
+                from service.chat_history import archive_context
+                await asyncio.to_thread(archive_context, context, "out" if context.type == ContextType.MALL_CS else "in")
             if self._should_process_immediately(context):
                 await self._handle_immediate_message(context, shop_id, user_id)
             elif self._should_queue_message(context):
